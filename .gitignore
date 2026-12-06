@@ -53,6 +53,7 @@ flutter_export_environment.sh
 # Android specific
 **/android/local.properties
 **/android/.gradle
+**/android/.kotlin
 **/android/*.jks
 **/android/*.keystore
 **/android/key.properties
