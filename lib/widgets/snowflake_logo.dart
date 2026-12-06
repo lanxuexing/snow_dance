@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 class SnowflakeLogo extends StatefulWidget {
@@ -26,7 +27,20 @@ class _SnowflakeLogoState extends State<SnowflakeLogo>
     _rotationController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 45),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduceMotion = MediaQuery.reduceMotionOf(context);
+    if (reduceMotion) {
+      if (_rotationController.isAnimating) {
+        _rotationController.stop();
+      }
+    } else if (!_rotationController.isAnimating) {
+      _rotationController.repeat();
+    }
   }
 
   @override
@@ -172,5 +186,6 @@ class SnowflakePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant SnowflakePainter oldDelegate) =>
+      !listEquals(oldDelegate.colors, colors);
 }

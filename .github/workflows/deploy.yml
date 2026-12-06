@@ -34,6 +34,11 @@ jobs:
       - name: 📝 Generate Article Index
         run: dart tool/generate_index.dart
 
+      - name: 🔍 Analyze & Test
+        run: |
+          flutter analyze
+          flutter test
+
       # 构建 Web 版本 (采用 Flutter 3.50+ Wasm 原生直通 + 内容哈希强缓存 + 现代 JS 互操作)
       # 注意：如果发布到非根目录（如 username.github.io/repo/），请取消注释下方 lines 并设置正确的 base-href
       - name: 🔨 Build Web
@@ -90,6 +95,7 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
+          cache: 'gradle'
       
       - name: ⚙️ Setup Flutter
         uses: subosito/flutter-action@v2

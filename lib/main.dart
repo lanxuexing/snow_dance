@@ -41,8 +41,6 @@ class MyApp extends StatelessWidget {
           statusBarColor: Colors.transparent,
           systemNavigationBarColor: Colors.transparent,
         );
-        SystemChrome.setSystemUIOverlayStyle(overlayStyle);
-
         return MaterialApp.router(
           title: 'SnowDance',
           debugShowCheckedModeBanner: false,
@@ -51,6 +49,10 @@ class MyApp extends StatelessWidget {
           themeMode: themeProvider.themeMode,
           routerConfig: appRouter,
           scrollBehavior: const AppScrollBehavior(),
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: overlayStyle,
+            child: child ?? const SizedBox.shrink(),
+          ),
         );
       },
     );

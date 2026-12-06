@@ -28,6 +28,7 @@ class _ArticleCardState extends State<ArticleCard> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final primaryColor = Theme.of(context).colorScheme.primary;
+    final reduceMotion = MediaQuery.reduceMotionOf(context);
 
     return RepaintBoundary(
       child: MouseRegion(
@@ -49,13 +50,15 @@ class _ArticleCardState extends State<ArticleCard> {
             context.go('/${widget.article.categoryPath}/${widget.article.id}');
           },
           child: AnimatedScale(
-            scale: _isPressed ? 0.97 : 1.0,
-            duration: const Duration(milliseconds: 100),
+            scale: (!reduceMotion && _isPressed) ? 0.97 : 1.0,
+            duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 100),
             curve: Curves.easeOut,
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
+              duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 180),
               curve: Curves.easeOutCubic,
-          transform: Matrix4.translationValues(0.0, _isHovered ? -4.0 : 0.0, 0.0),
+          transform: (!reduceMotion && _isHovered)
+              ? Matrix4.translationValues(0.0, -4.0, 0.0)
+              : Matrix4.identity(),
           decoration: BoxDecoration(
             color: Theme.of(context).cardTheme.color,
             borderRadius: BorderRadius.circular(16),
