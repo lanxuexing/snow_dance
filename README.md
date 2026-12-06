@@ -5,6 +5,7 @@
 A premium, high-performance blog engine built with Flutter Web.
 Featuring glassmorphism UI, advanced Markdown rendering, and fully automated GitHub Pages deployment.
 
+[![GitHub Release](https://img.shields.io/github/v/release/lanxuexing/snow_dance.svg?style=flat-square)](https://github.com/lanxuexing/snow_dance/releases)
 [![GitHub Release Date](https://img.shields.io/github/release-date/lanxuexing/snow_dance.svg?style=flat-square)](https://github.com/lanxuexing/snow_dance/releases)
 [![GitHub repo size](https://img.shields.io/github/repo-size/lanxuexing/snow_dance.svg?style=flat-square)](https://github.com/lanxuexing/snow_dance)
 [![GitHub Stars](https://img.shields.io/github/stars/lanxuexing/snow_dance.svg?style=flat-square)](https://github.com/lanxuexing/snow_dance/stargazers)
