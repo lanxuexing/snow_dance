@@ -1,5 +1,13 @@
 [
   {
+    "id": "flutter-3-50-whats-new-comprehensive-guide",
+    "title": "Flutter 3.50+（3.50.0 / 3.50.2）全特性深度解析：Material/Cupertino 解耦、Wasm 全浏览器直通、原生零拷贝互操作与全端升级实战",
+    "excerpt": "全面梳理 Flutter 3.50.0 至 3.50.2 与 Dart 3.14+ 的全部核心特性与架构变革：涵盖 material_ui 与 cupertino_ui 独立包解耦、FFIgen/JNIgen 生产级原生互操作、Web Wasm 全浏览器扩展与首屏加速（--web-conten...",
+    "date": "2026-12-06",
+    "category": "Blog",
+    "path": "assets/articles/blog/flutter-3-50-whats-new-comprehensive-guide.md"
+  },
+  {
     "id": "angular-v22-1-announcement",
     "title": "Angular v22.1.0 重磅发布：Signal Forms 终极进化、Zoneless 零开销渲染与流式水合全景解析",
     "excerpt": "2026 年 8 月，Angular 官方团队正式发布了 Angular v22.1.0！作为 Angular v22 大版本发布后的首个重大 feature 版本，v22.1.0 不仅延续了“Angular 文艺复兴”的强劲势头，更在 Signal Forms（信号化表单）、Zoneless...",
@@ -8,20 +16,20 @@
     "path": "assets/articles/blog/angular-v22-1-announcement.md"
   },
   {
-    "id": "flutter-recent-updates-guide",
-    "title": "Flutter 近期小版本更新全景解析：语言语法、组件范式与 GPU 渲染性能调优指南",
-    "excerpt": "系统记录 Flutter 近期版本更新的核心变化与技术细节：涵盖 Dart 3.x/3.12 模式匹配与零开销 Extension Types、PopScope、ListenableBuilder 与 MediaQuery.sizeOf 细粒度监听，以及 Impeller 图层隔离与 Web ...",
-    "date": "2026-07-25",
-    "category": "Blog",
-    "path": "assets/articles/blog/flutter-recent-updates-guide.md"
-  },
-  {
     "id": "flutter-3-44-7-8-patch-updates",
     "title": "Flutter 3.44.7 & 3.44.8 补丁更新深度解析：Impeller 渲染稳定性、iOS 18 / SwiftPM 深度适配与 Web WASM GC 优化",
     "excerpt": "详细拆解 Flutter 3.44.7 与 3.44.8 两个热修复补丁的核心改动：涵盖 Impeller 阴影与高斯模糊内存泄露修复、iOS 18 / Xcode 16.x 与 SwiftPM 构建链优化、Android 15 沉浸式 Edge-to-Edge 边到边布局补丁，以及 Dart...",
     "date": "2026-07-25",
     "category": "Blog",
     "path": "assets/articles/blog/flutter-3-44-7-8-patch-updates.md"
+  },
+  {
+    "id": "flutter-recent-updates-guide",
+    "title": "Flutter 近期小版本更新全景解析：语言语法、组件范式与 GPU 渲染性能调优指南",
+    "excerpt": "系统记录 Flutter 近期版本更新的核心变化与技术细节：涵盖 Dart 3.x/3.12 模式匹配与零开销 Extension Types、PopScope、ListenableBuilder 与 MediaQuery.sizeOf 细粒度监听，以及 Impeller 图层隔离与 Web ...",
+    "date": "2026-07-25",
+    "category": "Blog",
+    "path": "assets/articles/blog/flutter-recent-updates-guide.md"
   },
   {
     "id": "flutter-3-44-performance-rendering",
@@ -48,14 +56,6 @@
     "path": "assets/articles/docs/flutter-3-44-migration.md"
   },
   {
-    "id": "angular-v22-hostdirectives-dedup",
-    "title": "Angular v22 特性解析：hostDirectives（宿主指令）去重机制详解",
-    "excerpt": "宿主指令（hostDirectives）是 Angular 组合复用行为的利器。但在 Angular 22 之前，若同一元素上的多个指令共享同一个底层宿主指令，会触发令人沮丧的“重复指令错误”。本文将深度解析 Angular 22 如何通过原生去重技术破解这一痛点，使指令组合真正走向实用。",
-    "date": "2026-07-11",
-    "category": "Blog",
-    "path": "assets/articles/blog/angular-v22-hostdirectives-dedup.md"
-  },
-  {
     "id": "angular-seo-scully",
     "title": "Angular SEO 终极优化指南：利用 Scully 进行静态预渲染与社交网络定制",
     "excerpt": "单页应用（SPA）由于依赖客户端运行 JS 来渲染页面，天生对 SEO 和社交媒体分享不友好。本文将结合搜索引擎工作原理，详细讲解如何利用静态网站生成器 Scully 对 Angular 应用进行预渲染优化，并深度定制符合 Open Graph 协议与 Schema.org 规范的网页元数据。",
@@ -70,6 +70,14 @@
     "date": "2026-07-11",
     "category": "Blog",
     "path": "assets/articles/blog/angular-guards-resolvers.md"
+  },
+  {
+    "id": "angular-v22-hostdirectives-dedup",
+    "title": "Angular v22 特性解析：hostDirectives（宿主指令）去重机制详解",
+    "excerpt": "宿主指令（hostDirectives）是 Angular 组合复用行为的利器。但在 Angular 22 之前，若同一元素上的多个指令共享同一个底层宿主指令，会触发令人沮丧的“重复指令错误”。本文将深度解析 Angular 22 如何通过原生去重技术破解这一痛点，使指令组合真正走向实用。",
+    "date": "2026-07-11",
+    "category": "Blog",
+    "path": "assets/articles/blog/angular-v22-hostdirectives-dedup.md"
   },
   {
     "id": "angular-signals-deep-dive",
@@ -272,12 +280,12 @@
     "path": "assets/articles/blog/vim.md"
   },
   {
-    "id": "rxjs-combineLatest-withLatestFrom-zip",
-    "title": "Rxjs【combineLatest、withLatestFrom、zip】",
-    "excerpt": "这篇文章是我的Angular Rxjs Series中的第六篇文章，在继续阅读本文之前，您至少应该熟悉系列中的第一篇基础文章",
+    "id": "ffmpeg",
+    "title": "ffmpeg 学习笔记",
+    "excerpt": "1. 视频录制命令",
     "date": "2020-01-11",
     "category": "Blog",
-    "path": "assets/articles/blog/rxjs-combineLatest-withLatestFrom-zip.md"
+    "path": "assets/articles/blog/ffmpeg.md"
   },
   {
     "id": "ng-templates",
@@ -288,12 +296,12 @@
     "path": "assets/articles/blog/ng-templates.md"
   },
   {
-    "id": "ffmpeg",
-    "title": "ffmpeg 学习笔记",
-    "excerpt": "1. 视频录制命令",
+    "id": "rxjs-combineLatest-withLatestFrom-zip",
+    "title": "Rxjs【combineLatest、withLatestFrom、zip】",
+    "excerpt": "这篇文章是我的Angular Rxjs Series中的第六篇文章，在继续阅读本文之前，您至少应该熟悉系列中的第一篇基础文章",
     "date": "2020-01-11",
     "category": "Blog",
-    "path": "assets/articles/blog/ffmpeg.md"
+    "path": "assets/articles/blog/rxjs-combineLatest-withLatestFrom-zip.md"
   },
   {
     "id": "ng-file-download",
@@ -320,20 +328,20 @@
     "path": "assets/articles/blog/rxjs-take-first-takeUnitl-concatAll.md"
   },
   {
-    "id": "rxjs-skip-takeLast-last-concat-startWith-merge",
-    "title": "Rxjs【skip, takeLast, last, concat, startWith, merge】",
-    "excerpt": "这篇文章是我的Angular Rxjs Series中的第篇四文章，在继续阅读本文之前，您至少应该熟悉系列中的第一篇基础文章：",
-    "date": "2019-06-23",
-    "category": "Blog",
-    "path": "assets/articles/blog/rxjs-skip-takeLast-last-concat-startWith-merge.md"
-  },
-  {
     "id": "git-github-search",
     "title": "Github检索方法总结",
     "excerpt": "1. 这里的name是指仓库的名称",
     "date": "2019-06-23",
     "category": "Blog",
     "path": "assets/articles/blog/git-github-search.md"
+  },
+  {
+    "id": "rxjs-skip-takeLast-last-concat-startWith-merge",
+    "title": "Rxjs【skip, takeLast, last, concat, startWith, merge】",
+    "excerpt": "这篇文章是我的Angular Rxjs Series中的第篇四文章，在继续阅读本文之前，您至少应该熟悉系列中的第一篇基础文章：",
+    "date": "2019-06-23",
+    "category": "Blog",
+    "path": "assets/articles/blog/rxjs-skip-takeLast-last-concat-startWith-merge.md"
   },
   {
     "id": "rxjs-version",
