@@ -1,37 +1,58 @@
 {{flutter_js}}
 {{flutter_build_config}}
 
-_flutter.loader.load({
-  config: {
+(function () {
+  const params = new URLSearchParams(window.location.search);
+  const rendererParam = params.get('renderer');
+
+  const config = {
     canvasKitBaseUrl: "canvaskit/",
-    // Flutter 3.50+ 全面解锁 Safari (WebKit 26.2+) 与 Firefox (Gecko 147+) 的 Wasm 支持
+    // Flutter 3.50+ 全面解锁 Chrome/Edge (Blink 137+)、Safari (WebKit 26.2+) 与 Firefox (Gecko 147+) 的 Wasm 直通
     wasmAllowList: {
       blink: true,
       webkit: true,
       gecko: true,
     },
-  },
-  onEntrypointLoaded: async function(engineInitializer) {
-    const appRunner = await engineInitializer.initializeEngine();
-    
-    // 平滑淡出并移除 HTML 骨架屏与首屏进度条，避免闪烁
-    const loadingDiv = document.querySelector('.loading-container');
-    if (loadingDiv) {
-      loadingDiv.style.opacity = '0';
-      loadingDiv.style.transition = 'opacity 0.25s ease-out';
-      setTimeout(() => {
-        if (loadingDiv.parentNode) loadingDiv.parentNode.removeChild(loadingDiv);
-      }, 250);
-    }
-    const topLoader = document.getElementById('top-loader');
-    if (topLoader) {
-      topLoader.style.opacity = '0';
-      topLoader.style.transition = 'opacity 0.25s ease-out';
-      setTimeout(() => {
-        if (topLoader.parentNode) topLoader.parentNode.removeChild(topLoader);
-      }, 250);
-    }
-    
-    await appRunner.runApp();
+    // 在 CanvasKit 回退路径上优先使用浏览器原生 TextCluster 排版（Flutter 3.50+）
+    preferWebParagraph: true,
+    // 静态托管平台（如 GitHub Pages）未开启 COOP/COEP 时静默单线程提示
+    suppressMultithreadingWarning: true,
+  };
+
+  if (rendererParam === 'wimp') {
+    config.enableWimp = true;
+  } else if (rendererParam === 'canvaskit' || rendererParam === 'skwasm') {
+    config.renderer = rendererParam;
   }
-});
+
+  let loadersDismissed = false;
+  function dismissLoaders() {
+    if (loadersDismissed) return;
+    loadersDismissed = true;
+
+    const fadeAndRemove = (el) => {
+      if (!el) return;
+      el.style.transition = 'opacity 0.25s ease-out';
+      el.style.opacity = '0';
+      setTimeout(() => {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 250);
+    };
+
+    fadeAndRemove(document.getElementById('loading'));
+    fadeAndRemove(document.getElementById('top-loader'));
+  }
+
+  // 在 Flutter 渲染出首帧的瞬间无缝撤去骨架屏，避免空窗闪烁
+  window.addEventListener('flutter-first-frame', dismissLoaders, { once: true });
+
+  _flutter.loader.load({
+    config,
+    onEntrypointLoaded: async function (engineInitializer) {
+      const appRunner = await engineInitializer.initializeEngine();
+      await appRunner.runApp();
+      // 兜底：若某些环境下首帧事件已提前触发或延迟，确保加载器最终移除
+      setTimeout(dismissLoaders, 300);
+    },
+  });
+})();

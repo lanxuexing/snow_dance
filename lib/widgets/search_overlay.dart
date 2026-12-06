@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +18,17 @@ class _SearchOverlayState extends State<SearchOverlay> {
   final TextEditingController _controller = TextEditingController();
   List<Article> _results = [];
   int _focusedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final provider = Provider.of<ArticleProvider>(context, listen: false);
+    unawaited(provider.ensureAllArticlesLoaded().then((_) {
+      if (mounted && _controller.text.isNotEmpty) {
+        _onSearch(_controller.text);
+      }
+    }));
+  }
 
   void _onSearch(String query) {
     final provider = Provider.of<ArticleProvider>(context, listen: false);

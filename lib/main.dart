@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -12,8 +13,10 @@ import 'package:snow_dance/core/router/app_router.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
-  
-  final savedTheme = await ThemeStorage.getSavedTheme();
+
+  final savedTheme = kIsWeb
+      ? (ThemeStorage.getSavedThemeSync() ?? await ThemeStorage.getSavedTheme())
+      : await ThemeStorage.getSavedTheme();
 
   runApp(
     MultiProvider(

@@ -21,6 +21,16 @@ class ArticleProvider extends ChangeNotifier {
   }
 
   final Set<String> _loadingIds = {};
+  Timer? _preloadTimer;
+  bool _isDisposed = false;
+  Future<void>? _preloadFuture;
+
+  @override
+  void dispose() {
+    _isDisposed = true;
+    _preloadTimer?.cancel();
+    super.dispose();
+  }
 
   Future<void> loadArticles() async {
     _isLoading = true;
@@ -48,9 +58,9 @@ class ArticleProvider extends ChangeNotifier {
           _isLoading = false;
           notifyListeners();
 
-          // Preload markdown content in background quietly so detail navigation is
-          // instantaneous without causing rapid rebuild cascades on startup
-          unawaited(Future.wait(indexedArticles.map((a) => loadArticleContent(a.id, notify: false))));
+          // Schedule gentle batched preloading after first-frame render so initial
+          // startup bandwidth and main-thread CPU focus on the hero & home cards.
+          _scheduleBackgroundPreload();
           return;
         }
       } catch (e) {
@@ -97,6 +107,37 @@ class ArticleProvider extends ChangeNotifier {
       }
     } catch (e) {
       debugPrint('Error loading from AssetManifest: $e');
+    }
+  }
+
+  void _scheduleBackgroundPreload() {
+    _preloadTimer?.cancel();
+    _preloadTimer = Timer(const Duration(milliseconds: 150), () {
+      if (_isDisposed) return;
+      unawaited(ensureAllArticlesLoaded());
+    });
+  }
+
+  /// Ensures all article bodies are loaded in throttled batches so full-text
+  /// search and detail navigation work smoothly without saturating startup I/O.
+  Future<void> ensureAllArticlesLoaded() {
+    return _preloadFuture ??= _runBatchedPreload();
+  }
+
+  Future<void> _runBatchedPreload() async {
+    const batchSize = 6;
+    final pendingIds = _articles
+        .where((a) => a.content.isEmpty)
+        .map((a) => a.id)
+        .toList();
+
+    for (var i = 0; i < pendingIds.length; i += batchSize) {
+      if (_isDisposed) return;
+      final end = (i + batchSize < pendingIds.length) ? i + batchSize : pendingIds.length;
+      final batch = pendingIds.sublist(i, end);
+      await Future.wait(batch.map((id) => loadArticleContent(id, notify: false)));
+      if (_isDisposed) return;
+      await Future<void>.delayed(Duration.zero);
     }
   }
 

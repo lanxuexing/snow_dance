@@ -36,11 +36,24 @@ class _HomePageState extends State<HomePage> {
     final articles = context.select<ArticleProvider, List<Article>>((p) => p.articles);
 
     final screenWidth = MediaQuery.sizeOf(context).width;
+    final reduceMotion = MediaQuery.reduceMotionOf(context);
     final isMobile = screenWidth < 800;
     final double horizontalPadding = screenWidth > 1200
         ? (screenWidth - 1200) / 2 + 24
         : (isMobile ? 16.0 : 24.0);
     final displayArticles = articles.take(6).toList();
+
+    Widget buildAnimatedCard(int index) {
+      final card = ArticleCard(
+        key: ValueKey(displayArticles[index].id),
+        article: displayArticles[index],
+      );
+      if (reduceMotion) return card;
+      return card
+          .animate(delay: (40 * index).ms)
+          .fadeIn(duration: 300.ms, curve: Curves.easeOutCubic)
+          .moveY(begin: 12, end: 0, curve: Curves.easeOutCubic);
+    }
 
     return CustomScrollView(
       slivers: [
@@ -53,23 +66,11 @@ class _HomePageState extends State<HomePage> {
               ? SliverList.separated(
                   itemCount: displayArticles.length,
                   separatorBuilder: (context, index) => const SizedBox(height: 16),
-                  itemBuilder: (context, index) => ArticleCard(
-                    key: ValueKey(displayArticles[index].id),
-                    article: displayArticles[index],
-                  )
-                      .animate(delay: (40 * index).ms)
-                      .fadeIn(duration: 300.ms, curve: Curves.easeOutCubic)
-                      .moveY(begin: 12, end: 0, curve: Curves.easeOutCubic),
+                  itemBuilder: (context, index) => buildAnimatedCard(index),
                 )
               : SliverGrid(
                   delegate: SliverChildBuilderDelegate(
-                    (context, index) => ArticleCard(
-                      key: ValueKey(displayArticles[index].id),
-                      article: displayArticles[index],
-                    )
-                        .animate(delay: (40 * index).ms)
-                        .fadeIn(duration: 300.ms, curve: Curves.easeOutCubic)
-                        .moveY(begin: 12, end: 0, curve: Curves.easeOutCubic),
+                    (context, index) => buildAnimatedCard(index),
                     childCount: displayArticles.length,
                   ),
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(

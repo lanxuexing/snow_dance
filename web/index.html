@@ -60,10 +60,11 @@
   <title>SnowDance - Premium Tech Blog Engine built with Flutter</title>
   <link rel="manifest" href="manifest.json">
 
-  <!-- Preconnect and Pre-fetch Google Fonts for 0ms font HTTP delay -->
+  <!-- Preconnect Google Fonts & load stylesheet asynchronously so HTML shell paints immediately -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
 
 
 
@@ -227,26 +228,6 @@
       opacity: 0 !important;
     }
   </style>
-  <script>
-    // Immediately suppress any dynamic Flutter debug blue progress bars
-    (function() {
-      var hideDebugBars = function() {
-        var elements = document.querySelectorAll('div[style*="background-color: rgb(2, 86, 155)"], div[style*="#02569b"], div[style*="#0175c2"], div[style*="#13b9fd"], .flutter-loader, .indeterminate');
-        for (var i = 0; i < elements.length; i++) {
-          if (elements[i].id !== 'top-loader' && !elements[i].className.includes('snow-top-loader')) {
-            elements[i].remove();
-          }
-        }
-      };
-      var observer = new MutationObserver(hideDebugBars);
-      if (document.documentElement) {
-        observer.observe(document.documentElement, { childList: true, subtree: true });
-      }
-      window.addEventListener('load', function() {
-        hideDebugBars();
-      });
-    })();
-  </script>
 </head>
 <body>
   <div id="top-loader" class="snow-top-loader">
@@ -277,35 +258,9 @@
     </div>
     <div class="loading-text">SNOWDANCE</div>
   </div>
+  <!-- Inline Flutter 3.50+ bootstrapper to eliminate extra network round-trip before Wasm streaming -->
   <script>
-    // Smoothly fade out HTML loading elements when Flutter canvas mounts
-    window.addEventListener('load', function() {
-      var checkFlutter = setInterval(function() {
-        var flutterView = document.querySelector('flutter-view');
-        if (flutterView) {
-          clearInterval(checkFlutter);
-          var loading = document.getElementById('loading');
-          if (loading) {
-            loading.style.opacity = '0';
-            setTimeout(function() {
-              if (loading && loading.parentNode) {
-                loading.parentNode.removeChild(loading);
-              }
-            }, 400);
-          }
-          var topLoader = document.getElementById('top-loader');
-          if (topLoader) {
-            topLoader.style.opacity = '0';
-            setTimeout(function() {
-              if (topLoader && topLoader.parentNode) {
-                topLoader.parentNode.removeChild(topLoader);
-              }
-            }, 400);
-          }
-        }
-      }, 50);
-    });
+    {{flutter_bootstrap_js}}
   </script>
-  <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
