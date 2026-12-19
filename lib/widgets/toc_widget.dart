@@ -77,9 +77,9 @@ class _ToCItemState extends State<_ToCItem> {
   @override
   Widget build(BuildContext context) {
     final primaryColor = Theme.of(context).colorScheme.primary;
-    
+    final reduceMotion = MediaQuery.reduceMotionOf(context);
     final isHighlighted = _isHovered || widget.isActive;
- 
+
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
@@ -87,8 +87,18 @@ class _ToCItemState extends State<_ToCItem> {
       child: GestureDetector(
         onTap: () => widget.onTap(widget.entry),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
+          duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 140),
+          curve: Curves.easeOutCubic,
+          decoration: BoxDecoration(
+            border: Border(
+              left: BorderSide(
+                color: widget.isActive
+                    ? primaryColor
+                    : (_isHovered ? primaryColor.withValues(alpha: 0.35) : Colors.transparent),
+                width: 2,
+              ),
+            ),
+          ),
           padding: EdgeInsets.only(
             left: (widget.entry.level - 1) * 12.0 + 12,
             right: 12,
@@ -99,9 +109,10 @@ class _ToCItemState extends State<_ToCItem> {
             widget.entry.title,
             style: TextStyle(
               fontSize: 13,
+              height: 1.35,
               fontWeight: isHighlighted ? FontWeight.w600 : FontWeight.normal,
-              color: isHighlighted 
-                  ? primaryColor 
+              color: isHighlighted
+                  ? primaryColor
                   : Theme.of(context).textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
             ),
           ),

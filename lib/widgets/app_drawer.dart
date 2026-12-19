@@ -115,6 +115,7 @@ class _AppDrawerState extends State<AppDrawer> {
           ),
           IconButton(
             icon: const Icon(Icons.close),
+            tooltip: 'Close',
             onPressed: () => Navigator.of(context).pop(),
           ),
         ],
@@ -174,12 +175,12 @@ class _AppDrawerState extends State<AppDrawer> {
           final articleRoute = '/${article.categoryPath}/${article.id}';
           final bool isArticleSelected = currentPath == articleRoute;
           return ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 0),
-            dense: true,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 2),
+            minTileHeight: 44,
             title: Text(
               article.title,
                 style: AppTheme.outfit(
-                  fontSize: 13,
+                  fontSize: 13.5,
                   color: isArticleSelected 
                     ? primaryColor 
                     : Theme.of(context).textTheme.bodyMedium?.color?.withValues(alpha: 0.7),
@@ -246,8 +247,9 @@ class _AppDrawerState extends State<AppDrawer> {
   }
 
   Widget _buildFooter(BuildContext context) {
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomInset),
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(
@@ -287,8 +289,8 @@ class _AppDrawerState extends State<AppDrawer> {
                             'System',
                             maxLines: 1,
                             softWrap: false,
-                            overflow: TextOverflow.visible,
-                            style: TextStyle(fontSize: 10.5, letterSpacing: -0.2),
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 11, letterSpacing: -0.2),
                           ),
                         ),
                         ButtonSegment<ThemeMode>(
@@ -298,8 +300,8 @@ class _AppDrawerState extends State<AppDrawer> {
                             'Dark',
                             maxLines: 1,
                             softWrap: false,
-                            overflow: TextOverflow.visible,
-                            style: TextStyle(fontSize: 10.5, letterSpacing: -0.2),
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 11, letterSpacing: -0.2),
                           ),
                         ),
                         ButtonSegment<ThemeMode>(
@@ -309,8 +311,8 @@ class _AppDrawerState extends State<AppDrawer> {
                             'Light',
                             maxLines: 1,
                             softWrap: false,
-                            overflow: TextOverflow.visible,
-                            style: TextStyle(fontSize: 10.5, letterSpacing: -0.2),
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 11, letterSpacing: -0.2),
                           ),
                         ),
                       ],

@@ -25,7 +25,8 @@ class _SidebarItemState extends State<SidebarItem> {
   Widget build(BuildContext context) {
     final primaryColor = Theme.of(context).colorScheme.primary;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+    final reduceMotion = MediaQuery.reduceMotionOf(context);
+
     // Determine effective active state (hover or selected)
     final isActive = _isHovered || widget.isSelected;
 
@@ -39,11 +40,11 @@ class _SidebarItemState extends State<SidebarItem> {
         onTapCancel: () => setState(() => _isPressed = false),
         onTap: widget.onTap,
         child: AnimatedScale(
-          scale: _isPressed ? 0.98 : 1.0,
-          duration: const Duration(milliseconds: 120),
+          scale: (!reduceMotion && _isPressed) ? 0.98 : 1.0,
+          duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 100),
           curve: Curves.easeOut,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
+            duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 140),
             curve: Curves.easeOutCubic,
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),

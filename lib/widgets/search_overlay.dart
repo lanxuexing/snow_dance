@@ -60,102 +60,144 @@ class _SearchOverlayState extends State<SearchOverlay> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final screenSize = MediaQuery.sizeOf(context);
+    final isMobile = screenSize.width < 600;
+    final viewInsetsBottom = MediaQuery.viewInsetsOf(context).bottom;
+    final safePadding = MediaQuery.paddingOf(context);
+    final reduceMotion = MediaQuery.reduceMotionOf(context);
+
+    final availableHeight =
+        screenSize.height - viewInsetsBottom - safePadding.top - safePadding.bottom;
 
     return PopScope(
       canPop: true,
-      child: Center(
-        child: Material(
-          color: Colors.transparent,
-          child: Focus(
-            autofocus: true,
-            onKeyEvent: (node, event) {
-              if (event is KeyDownEvent) {
-                switch (event.logicalKey) {
-                  case LogicalKeyboardKey.arrowDown:
-                    if (_results.isNotEmpty) {
-                      setState(() {
-                        _focusedIndex = (_focusedIndex + 1) % _results.length;
-                      });
+      child: SafeArea(
+        child: AnimatedPadding(
+          duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 150),
+          curve: Curves.easeOutCubic,
+          padding: EdgeInsets.only(bottom: viewInsetsBottom),
+          child: Center(
+            child: Material(
+              color: Colors.transparent,
+              child: Focus(
+                autofocus: true,
+                onKeyEvent: (node, event) {
+                  if (event is KeyDownEvent) {
+                    switch (event.logicalKey) {
+                      case LogicalKeyboardKey.arrowDown:
+                        if (_results.isNotEmpty) {
+                          setState(() {
+                            _focusedIndex = (_focusedIndex + 1) % _results.length;
+                          });
+                        }
+                        return KeyEventResult.handled;
+                      case LogicalKeyboardKey.arrowUp:
+                        if (_results.isNotEmpty) {
+                          setState(() {
+                            _focusedIndex = (_focusedIndex - 1 + _results.length) % _results.length;
+                          });
+                        }
+                        return KeyEventResult.handled;
+                      case LogicalKeyboardKey.enter:
+                      case LogicalKeyboardKey.numpadEnter:
+                        if (_results.isNotEmpty && _focusedIndex >= 0 && _focusedIndex < _results.length) {
+                          final article = _results[_focusedIndex];
+                          final route = '/${article.categoryPath}/${article.id}';
+                          Navigator.pop(context);
+                          context.go(route);
+                          return KeyEventResult.handled;
+                        }
+                        break;
+                      case LogicalKeyboardKey.escape:
+                        Navigator.pop(context);
+                        return KeyEventResult.handled;
                     }
-                    return KeyEventResult.handled;
-                  case LogicalKeyboardKey.arrowUp:
-                    if (_results.isNotEmpty) {
-                      setState(() {
-                        _focusedIndex = (_focusedIndex - 1 + _results.length) % _results.length;
-                      });
-                    }
-                    return KeyEventResult.handled;
-                  case LogicalKeyboardKey.enter:
-                  case LogicalKeyboardKey.numpadEnter:
-                    if (_results.isNotEmpty && _focusedIndex >= 0 && _focusedIndex < _results.length) {
-                      final article = _results[_focusedIndex];
-                      context.go('/${article.categoryPath}/${article.id}');
-                      Navigator.pop(context);
-                      return KeyEventResult.handled;
-                    }
-                    break;
-                  case LogicalKeyboardKey.escape:
-                    Navigator.pop(context);
-                    return KeyEventResult.handled;
-                }
-              }
-              return KeyEventResult.ignored;
-            },
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                  }
+                  return KeyEventResult.ignored;
+                },
                 child: Container(
                   constraints: BoxConstraints(
                     maxWidth: 600,
-                    maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+                    maxHeight: (availableHeight * (isMobile ? 0.88 : 0.78)).clamp(220.0, 640.0),
                   ),
-                  margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surface.withValues(alpha: isDark ? 0.85 : 0.9),
+                  margin: EdgeInsets.symmetric(
+                    horizontal: isMobile ? 12 : 20,
+                    vertical: isMobile ? 12 : 40,
+                  ),
+                  child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: isDark 
-                          ? Colors.white.withValues(alpha: 0.1) 
-                          : Colors.black.withValues(alpha: 0.08),
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: isDark ? 0.5 : 0.2),
-                        blurRadius: 32,
-                        offset: const Offset(0, 16),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surface.withValues(alpha: isDark ? 0.85 : 0.92),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.1)
+                                : Colors.black.withValues(alpha: 0.08),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: isDark ? 0.5 : 0.2),
+                              blurRadius: 32,
+                              offset: const Offset(0, 16),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                 // Top Search Bar
                 Padding(
-                  padding: const EdgeInsets.all(16.0),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isMobile ? 12 : 16,
+                    vertical: isMobile ? 10 : 14,
+                  ),
                   child: TextField(
                     controller: _controller,
                     autofocus: true,
                     onChanged: _onSearch,
+                    style: const TextStyle(fontSize: 16),
                     decoration: InputDecoration(
                       hintText: 'Search articles...',
                       prefixIcon: const Icon(Icons.search),
                       border: InputBorder.none,
-                      suffixIcon: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        margin: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: const Text('ESC', style: TextStyle(fontSize: 10)),
-                      ),
+                      suffixIcon: _controller.text.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                              tooltip: 'Clear',
+                              onPressed: () {
+                                _controller.clear();
+                                _onSearch('');
+                              },
+                            )
+                          : (isMobile
+                              ? IconButton(
+                                  icon: const Icon(Icons.close_rounded, size: 20),
+                                  tooltip: 'Close',
+                                  onPressed: () => Navigator.pop(context),
+                                )
+                              : InkWell(
+                                  onTap: () => Navigator.pop(context),
+                                  borderRadius: BorderRadius.circular(6),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    margin: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: const Text('ESC', style: TextStyle(fontSize: 10)),
+                                  ),
+                                )),
                     ),
                     onSubmitted: (value) {
                       if (_results.isNotEmpty && _focusedIndex >= 0 && _focusedIndex < _results.length) {
                         final article = _results[_focusedIndex];
-                        context.go('/${article.categoryPath}/${article.id}');
+                        final route = '/${article.categoryPath}/${article.id}';
                         Navigator.pop(context);
+                        context.go(route);
                       }
                     },
                   ),
@@ -181,8 +223,9 @@ class _SearchOverlayState extends State<SearchOverlay> {
                             });
                           },
                           onTap: () {
-                            context.go('/${article.categoryPath}/${article.id}');
+                            final route = '/${article.categoryPath}/${article.id}';
                             Navigator.pop(context);
+                            context.go(route);
                           },
                         );
                       },
@@ -207,16 +250,16 @@ class _SearchOverlayState extends State<SearchOverlay> {
                       ),
                     ),
                     borderRadius: const BorderRadius.only(
-                      bottomLeft: Radius.circular(12),
-                      bottomRight: Radius.circular(12),
+                      bottomLeft: Radius.circular(16),
+                      bottomRight: Radius.circular(16),
                     ),
                   ),
                   child: Row(
-                    mainAxisAlignment: MediaQuery.sizeOf(context).width >= 600 
-                        ? MainAxisAlignment.start 
+                    mainAxisAlignment: !isMobile
+                        ? MainAxisAlignment.start
                         : MainAxisAlignment.center,
                     children: [
-                      if (MediaQuery.sizeOf(context).width >= 600) ...[
+                      if (!isMobile) ...[
                         _buildKeyHint(context, 'Enter', 'to select', icon: Icons.keyboard_return_rounded),
                         const SizedBox(width: 16),
                         _buildKeyHint(context, '↓↑', 'to navigate'),
@@ -234,15 +277,18 @@ class _SearchOverlayState extends State<SearchOverlay> {
                     ],
                   ),
                 ),
-              ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
       ),
-    ),
-  ),
-),
-);
+    );
 }
 
   Widget _buildKeyHint(BuildContext context, String key, String label, {IconData? icon}) {
@@ -306,6 +352,8 @@ class _SearchResultItemState extends State<_SearchResultItem> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final primaryColor = Theme.of(context).colorScheme.primary;
+    final reduceMotion = MediaQuery.reduceMotionOf(context);
+    final isMobile = MediaQuery.sizeOf(context).width < 600;
 
     final bool showHighlight = widget.isFocused || _isHovered;
 
@@ -321,9 +369,10 @@ class _SearchResultItemState extends State<_SearchResultItem> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 120),
+          curve: Curves.easeOutCubic,
+          margin: EdgeInsets.symmetric(horizontal: isMobile ? 10 : 16, vertical: 4),
+          padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 16, vertical: 12),
           decoration: BoxDecoration(
             color: showHighlight
                 ? (isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.04))
@@ -360,6 +409,8 @@ class _SearchResultItemState extends State<_SearchResultItem> {
                   children: [
                     Text(
                       widget.article.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
@@ -405,20 +456,26 @@ class _SearchResultItemState extends State<_SearchResultItem> {
   }
 }
 
-void showSearchOverlay(BuildContext context) {
+void showSearchOverlay(BuildContext context, {bool fromKeyboard = false}) {
+  final reduceMotion = MediaQuery.reduceMotionOf(context);
+  final skipAnimation = fromKeyboard || reduceMotion;
+
   showGeneralDialog(
     context: context,
     barrierDismissible: true,
     barrierLabel: 'Search',
     barrierColor: Colors.black54,
-    transitionDuration: const Duration(milliseconds: 200),
+    transitionDuration: skipAnimation ? Duration.zero : const Duration(milliseconds: 150),
     pageBuilder: (context, anim1, anim2) => const SearchOverlay(),
     transitionBuilder: (context, anim1, anim2, child) {
+      if (skipAnimation) {
+        return child;
+      }
       final curve = CurvedAnimation(parent: anim1, curve: Curves.easeOutCubic);
       return FadeTransition(
         opacity: curve,
         child: ScaleTransition(
-          scale: Tween<double>(begin: 0.95, end: 1.0).animate(curve),
+          scale: Tween<double>(begin: 0.96, end: 1.0).animate(curve),
           child: child,
         ),
       );

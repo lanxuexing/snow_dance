@@ -15,10 +15,10 @@ class MainLayout extends StatelessWidget {
     return CallbackShortcuts(
       bindings: {
         LogicalKeySet(LogicalKeyboardKey.meta, LogicalKeyboardKey.keyK): () {
-          showSearchOverlay(context);
+          showSearchOverlay(context, fromKeyboard: true);
         },
         LogicalKeySet(LogicalKeyboardKey.control, LogicalKeyboardKey.keyK): () {
-          showSearchOverlay(context);
+          showSearchOverlay(context, fromKeyboard: true);
         },
       },
       child: Focus(

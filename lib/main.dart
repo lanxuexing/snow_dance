@@ -34,9 +34,14 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final platformBrightness = MediaQuery.platformBrightnessOf(context);
     return Consumer<ThemeProvider>(
       builder: (context, themeProvider, child) {
-        final isDark = themeProvider.isDarkMode;
+        final isDark = switch (themeProvider.themeMode) {
+          ThemeMode.system => platformBrightness == Brightness.dark,
+          ThemeMode.dark => true,
+          ThemeMode.light => false,
+        };
         final overlayStyle = (isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
           statusBarColor: Colors.transparent,
           systemNavigationBarColor: Colors.transparent,

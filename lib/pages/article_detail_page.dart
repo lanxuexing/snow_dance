@@ -210,13 +210,14 @@ class _ArticleDetailPageState extends State<ArticleDetailPage> {
   }
 
   void _scrollToHeading(ToCEntry entry) {
-    final context = entry.key.currentContext;
-    if (context != null) {
+    final targetContext = entry.key.currentContext;
+    if (targetContext != null) {
+      final reduceMotion = MediaQuery.reduceMotionOf(context);
       Scrollable.ensureVisible(
-        context,
-        duration: const Duration(milliseconds: 500),
-        curve: Curves.easeInOut,
-        alignment: 0.1, 
+        targetContext,
+        duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 350),
+        curve: Curves.easeOutCubic,
+        alignment: 0.1,
       );
       _activeHeadingNotifier.value = entry.id;
     }
@@ -224,7 +225,9 @@ class _ArticleDetailPageState extends State<ArticleDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
     final isMobile = ResponsiveLayout.isMobile(context);
+    final showRightToC = screenWidth >= 1160;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final provider = Provider.of<ArticleProvider>(context);
@@ -232,69 +235,74 @@ class _ArticleDetailPageState extends State<ArticleDetailPage> {
     final currentArticle = provider.findById(widget.article.id) ?? widget.article;
     final isContentEmpty = currentArticle.content.isEmpty;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (!isMobile) _buildSidebar(context),
-        Expanded(
-          child: SelectionArea(
-            child: CustomScrollView(
-              controller: _scrollController,
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverToBoxAdapter(
-                  child: Container(
-                    width: double.infinity,
-                    alignment: Alignment.topCenter,
+    return SafeArea(
+      top: false,
+      bottom: false,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (!isMobile) _buildSidebar(context),
+          Expanded(
+            child: SelectionArea(
+              child: CustomScrollView(
+                controller: _scrollController,
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
+                  SliverToBoxAdapter(
                     child: Container(
-                      constraints: const BoxConstraints(maxWidth: 900),
-                      padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 40),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(height: isMobile ? 24 : 60),
-                          _buildAuthorSection(context),
-                          if (isMobile && _tocEntries.isNotEmpty) ...[
-                            const SizedBox(height: 32),
-                            _buildMobileToC(context),
+                      width: double.infinity,
+                      alignment: Alignment.topCenter,
+                      child: Container(
+                        constraints: const BoxConstraints(maxWidth: 900),
+                        padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 40),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(height: isMobile ? 24 : 52),
+                            _buildAuthorSection(context),
+                            if (!showRightToC && _tocEntries.isNotEmpty) ...[
+                              const SizedBox(height: 28),
+                              _buildMobileToC(context),
+                            ],
+                            SizedBox(height: isMobile ? 28 : 40),
+                            if (isContentEmpty)
+                              ArticleSkeleton(isDark: isDark)
+                            else
+                              MarkdownViewer(
+                                content: currentArticle.content,
+                                headingKeys: _headingKeys,
+                              ),
                           ],
-                          const SizedBox(height: 40),
-                          if (isContentEmpty)
-                            ArticleSkeleton(isDark: isDark)
-                          else
-                            MarkdownViewer(
-                              content: currentArticle.content,
-                              headingKeys: _headingKeys,
-                            ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Container(
-                    width: double.infinity,
-                    alignment: Alignment.topCenter,
+                  SliverFillRemaining(
+                    hasScrollBody: false,
                     child: Container(
-                      constraints: const BoxConstraints(maxWidth: 900),
-                      padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 40),
-                      child: const Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          SizedBox(height: 80),
-                          AppFooter(),
-                        ],
+                      width: double.infinity,
+                      alignment: Alignment.topCenter,
+                      child: Container(
+                        constraints: const BoxConstraints(maxWidth: 900),
+                        padding: EdgeInsets.symmetric(horizontal: isMobile ? 16 : 40),
+                        child: const Column(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            SizedBox(height: 64),
+                            AppFooter(),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-        if (!isMobile) (isContentEmpty ? const SizedBox(width: 260) : _buildToCSidebar(context)),
-      ],
+          if (showRightToC)
+            (isContentEmpty ? const SizedBox(width: 240) : _buildToCSidebar(context)),
+        ],
+      ),
     );
   }
 
@@ -365,6 +373,7 @@ class _ArticleDetailPageState extends State<ArticleDetailPage> {
   }
 
   Widget _buildAuthorSection(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       children: [
         Container(
@@ -393,7 +402,10 @@ class _ArticleDetailPageState extends State<ArticleDetailPage> {
                 widget.article.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12, color: Colors.grey[400]),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: isDark ? Colors.grey[400] : Colors.grey[600],
+                ),
               ),
             ],
           ),
@@ -488,11 +500,16 @@ class _ArticleDetailPageState extends State<ArticleDetailPage> {
               const SizedBox(height: 24),
               InkWell(
                 onTap: () {
-                  _scrollController.animateTo(
-                    0,
-                    duration: const Duration(milliseconds: 800),
-                    curve: Curves.easeInOut,
-                  );
+                  final reduceMotion = MediaQuery.reduceMotionOf(context);
+                  if (reduceMotion) {
+                    _scrollController.jumpTo(0);
+                  } else {
+                    _scrollController.animateTo(
+                      0,
+                      duration: const Duration(milliseconds: 400),
+                      curve: Curves.easeOutCubic,
+                    );
+                  }
                 },
                 borderRadius: BorderRadius.circular(6),
                 child: Padding(

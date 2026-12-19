@@ -33,6 +33,7 @@ class MarkdownViewer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isMobile = MediaQuery.sizeOf(context).width < 800;
 
     return RepaintBoundary(
       child: SelectionArea(
@@ -60,10 +61,11 @@ class MarkdownViewer extends StatelessWidget {
               }
 
               if (targetKey != null && targetKey.currentContext != null) {
-                Scrollable.ensureVisible(
+                final reduceMotion = MediaQuery.reduceMotionOf(context);
+                await Scrollable.ensureVisible(
                   targetKey.currentContext!,
-                  duration: const Duration(milliseconds: 500),
-                  curve: Curves.easeInOut,
+                  duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 350),
+                  curve: Curves.easeOutCubic,
                   alignment: 0.1,
                 );
               }
@@ -91,23 +93,23 @@ class MarkdownViewer extends StatelessWidget {
             'h4': HeadingBuilder(headingKeys),
             'h5': HeadingBuilder(headingKeys),
             'h6': HeadingBuilder(headingKeys),
-            'code': CodeBlockBuilder(isDark),
+            'code': CodeBlockBuilder(isDark, isMobile: isMobile),
           },
           styleSheet: MarkdownStyleSheet(
             h1: AppTheme.outfit(
-              fontSize: 32,
+              fontSize: isMobile ? 26 : 32,
               fontWeight: FontWeight.bold,
-              height: 1.5,
+              height: isMobile ? 1.35 : 1.5,
               color: isDark ? Colors.white : Colors.black,
             ),
             h2: AppTheme.outfit(
-              fontSize: 24,
+              fontSize: isMobile ? 21 : 24,
               fontWeight: FontWeight.bold,
-              height: 1.5,
+              height: isMobile ? 1.4 : 1.5,
               color: isDark ? Colors.white : Colors.black,
             ),
             h3: AppTheme.outfit(
-              fontSize: 20,
+              fontSize: isMobile ? 18 : 20,
               fontWeight: FontWeight.bold,
               height: 1.5,
               color: isDark ? Colors.white : Colors.black,
@@ -191,8 +193,9 @@ class HeadingBuilder extends MarkdownElementBuilder {
 
 class CodeBlockBuilder extends MarkdownElementBuilder {
   final bool isDark;
+  final bool isMobile;
 
-  CodeBlockBuilder(this.isDark);
+  CodeBlockBuilder(this.isDark, {this.isMobile = false});
 
   @override
   Widget? visitElementAfter(md.Element element, TextStyle? preferredStyle) {
@@ -230,32 +233,35 @@ class CodeBlockBuilder extends MarkdownElementBuilder {
             color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.05),
           ),
         ),
-        child: Stack(
-          children: [
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: ConstrainedBox(
-                // Allow code to be as wide as it needs to be for horizontal scrolling, 
-                // but the container background will be double.infinity wide.
-                constraints: const BoxConstraints(minWidth: 800), 
-                child: SelectableHighlightView(
-                  code.trimRight(),
-                  language: language ?? 'plaintext',
-                  theme: theme,
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-                  textStyle: AppTheme.firaCode(
-                    fontSize: 14,
-                    height: 1.6,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Stack(
+            children: [
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                  child: SelectableHighlightView(
+                    code.trimRight(),
+                    language: language ?? 'plaintext',
+                    theme: theme,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isMobile ? 16 : 24,
+                      vertical: isMobile ? 16 : 20,
+                    ),
+                    textStyle: AppTheme.firaCode(
+                      fontSize: isMobile ? 13 : 14,
+                      height: 1.6,
+                    ),
                   ),
                 ),
               ),
-            ),
-            Positioned(
-              top: 12,
-              right: 12,
-              child: _CopyButton(code: code),
-            ),
-          ],
+              Positioned(
+                top: isMobile ? 8 : 12,
+                right: isMobile ? 8 : 12,
+                child: _CopyButton(code: code),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -296,6 +302,7 @@ class _CopyButtonState extends State<_CopyButton> {
       builder: (context, child) {
         final isCopied = _copied.value;
         final isDark = Theme.of(context).brightness == Brightness.dark;
+        final reduceMotion = MediaQuery.reduceMotionOf(context);
         return Container(
           decoration: BoxDecoration(
             color: isDark ? Colors.white.withValues(alpha: 0.08) : Colors.black.withValues(alpha: 0.05),
@@ -306,8 +313,9 @@ class _CopyButtonState extends State<_CopyButton> {
           ),
           child: IconButton(
             icon: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
+              duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 160),
+              transitionBuilder: (child, anim) =>
+                  reduceMotion ? child : ScaleTransition(scale: anim, child: child),
               child: Icon(
                 isCopied ? Icons.check_rounded : Icons.copy_rounded,
                 key: ValueKey(isCopied),
@@ -317,7 +325,7 @@ class _CopyButtonState extends State<_CopyButton> {
             ),
             onPressed: _copy,
             tooltip: isCopied ? 'Copied!' : 'Copy code',
-            constraints: const BoxConstraints(),
+            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
             padding: const EdgeInsets.all(7),
           ),
         );

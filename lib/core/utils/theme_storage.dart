@@ -32,6 +32,7 @@ class ThemeStorage {
     if (kIsWeb) {
       web_storage.setWebStorageItem(key, mode);
       web_storage.setWebStorageItem('flutter.$key', mode);
+      web_storage.syncWebTheme(mode);
     }
     try {
       final prefs = await SharedPreferences.getInstance();

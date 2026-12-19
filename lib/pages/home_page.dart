@@ -50,14 +50,14 @@ class _HomePageState extends State<HomePage> {
       );
       if (reduceMotion) return card;
       return card
-          .animate(delay: (40 * index).ms)
-          .fadeIn(duration: 300.ms, curve: Curves.easeOutCubic)
-          .moveY(begin: 12, end: 0, curve: Curves.easeOutCubic);
+          .animate(delay: (30 * index).ms)
+          .fadeIn(duration: 220.ms, curve: Curves.easeOutCubic)
+          .moveY(begin: 10, end: 0, duration: 220.ms, curve: Curves.easeOutCubic);
     }
 
     return CustomScrollView(
       slivers: [
-        SliverToBoxAdapter(child: SizedBox(height: isMobile ? 16 : 80)),
+        SliverToBoxAdapter(child: SizedBox(height: isMobile ? 20 : 64)),
         SliverToBoxAdapter(child: _buildHero(context, isMobile)),
         SliverToBoxAdapter(child: SizedBox(height: isMobile ? 20 : 40)),
         SliverPadding(
@@ -89,7 +89,8 @@ class _HomePageState extends State<HomePage> {
                 child: OutlinedButton(
                   onPressed: () => context.go('/blog'),
                   style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                    minimumSize: const Size(0, 44),
+                    padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
                     side: BorderSide(color: Theme.of(context).dividerColor),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                   ),

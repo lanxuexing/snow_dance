@@ -1,12 +1,12 @@
 {
-    "name": "snow_dance",
-    "short_name": "snow_dance",
+    "name": "SnowDance",
+    "short_name": "SnowDance",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#020420",
+    "theme_color": "#020420",
+    "description": "SnowDance is a premium, high-performance tech blog engine built with Flutter Web, featuring frosted glass aesthetics and modern technical writing features.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

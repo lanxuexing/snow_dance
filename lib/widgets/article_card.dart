@@ -54,10 +54,10 @@ class _ArticleCardState extends State<ArticleCard> {
             duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 100),
             curve: Curves.easeOut,
             child: AnimatedContainer(
-              duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 180),
+              duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 150),
               curve: Curves.easeOutCubic,
           transform: (!reduceMotion && _isHovered)
-              ? Matrix4.translationValues(0.0, -4.0, 0.0)
+              ? Matrix4.translationValues(0.0, -2.0, 0.0)
               : Matrix4.identity(),
           decoration: BoxDecoration(
             color: Theme.of(context).cardTheme.color,
@@ -65,9 +65,9 @@ class _ArticleCardState extends State<ArticleCard> {
             boxShadow: _isHovered
                 ? [
                     BoxShadow(
-                      color: primaryColor.withValues(alpha: isDark ? 0.3 : 0.4),
-                      blurRadius: 24,
-                      offset: const Offset(0, 12),
+                      color: primaryColor.withValues(alpha: isDark ? 0.2 : 0.22),
+                      blurRadius: 18,
+                      offset: const Offset(0, 8),
                       spreadRadius: -4,
                     ),
                   ]
@@ -79,8 +79,8 @@ class _ArticleCardState extends State<ArticleCard> {
                     ),
                   ],
             border: Border.all(
-              color: _isHovered 
-                  ? primaryColor.withValues(alpha: 0.5) 
+              color: _isHovered
+                  ? primaryColor.withValues(alpha: 0.45)
                   : Theme.of(context).dividerColor.withValues(alpha: 0.1),
               width: 1,
             ),
@@ -149,8 +149,8 @@ class _ArticleCardState extends State<ArticleCard> {
                     ),
                     const SizedBox(width: 4),
                     AnimatedSlide(
-                      offset: _isHovered ? const Offset(0.3, 0) : Offset.zero,
-                      duration: const Duration(milliseconds: 180),
+                      offset: (!reduceMotion && _isHovered) ? const Offset(0.25, 0) : Offset.zero,
+                      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 150),
                       curve: Curves.easeOutCubic,
                       child: Icon(
                         Icons.arrow_forward_rounded,
