@@ -1,8 +1,8 @@
-# SnowDance 项目 Flutter 3.50.2 & Dart 3.14.2 架构升级与优化变更日志 (Changelog)
+# SnowDance 项目 Flutter 3.50.3 & Dart 3.14.3 架构升级与优化变更日志 (Changelog)
 
-> **版本标记**：`v1.2.4`  
-> **更新时间**：2026-12-06  
-> **核心目标**：将 SnowDance 全面升级至 **Flutter 3.50.2（Dart 3.14.2）**，深度适配 Web 端 Wasm 与首屏加速特性，并同步完成 Android、iOS、macOS 及 CI/CD 全平台工具链现代化改造。
+> **版本标记**：`v1.2.5` → Flutter `3.50.3` / Dart `3.14.3`  
+> **更新时间**：2026-12-19  
+> **核心目标**：将 SnowDance 全面升级并对齐至最新稳定版 **Flutter 3.50.3（Dart 3.14.3）**，重制 `NotoSansSC` 子集消除中文缺字、补齐字体回退链、声明直接依赖 `web: ^1.1.2`，并完成 Web / Android / iOS / macOS / Windows / Linux 全平台构建与兼容性验证。
 
 ---
 
@@ -27,9 +27,10 @@
 ## 二、SDK、依赖与静态分析配置
 
 ### 1. `pubspec.yaml` & `pubspec.lock`
-- **[MOD] 环境约束升级**：将 `environment` 升级为 `sdk: '>=3.14.2 <4.0.0'`、`flutter: '>=3.50.2'`。
-- **[MOD] 应用版本号**：全工程统一升级至 `1.2.4+7`（同步更新 `lib/pages/home_page.dart`、`windows/packaging/snow_dance.iss`、`windows/runner/Runner.rc`）。
-- **[UPG] 依赖包升级**：执行 `flutter pub upgrade` 更新 15 个兼容依赖（含 `web 1.1.2`、`shared_preferences 2.5.6`、`url_launcher 6.3.3`、`flutter_shaders 0.1.5`、`jni 1.2.1`、`objective_c 9.6.4` 等）。
+- **[MOD] 环境约束升级**：将 `environment` 升级为 `sdk: '>=3.14.3 <4.0.0'`、`flutter: '>=3.50.3'`。
+- **[ADD] 显式声明 `web: ^1.1.2`**：消除 `lib/core/utils/seo_helper_web.dart` 与 `web_storage_real.dart` 中的 `// ignore: depend_on_referenced_packages`，实现 `dart fix --dry-run` **0 proposed fixes**。
+- **[UPG] 依赖包升级**：执行 `flutter pub upgrade` 更新至最新兼容依赖（含 `flutter_markdown_plus 1.1.0`、`markdown 7.4.0`、`provider 6.1.6`、`http 1.7.0`、`jni 1.3.0`、`path_provider 2.1.7` 等）。
+- **[NOTE] `material_ui` 生态过渡说明**：`go_router 18`、`google_fonts 9`、`cupertino_icons 2` 已切换至独立 `material_ui` / `cupertino_ui` 包，因 `flutter_markdown_plus 1.1.0` 与 `flutter_highlight 0.7.0` 仍基于 `package:flutter/material.dart`，暂保持兼容大版本避免类型不匹配。
 
 ### 2. `analysis_options.yaml`
 - **[MOD] 设计库解耦过渡兼容**：针对 Flutter 3.50+ 将 `package:flutter/material.dart` 与 `cupertino.dart` 标注 `@Deprecated` 的架构调整，在 `analyzer.errors` 中配置 `deprecated_member_use: ignore` 保持混合过渡期静态检查零干扰。
@@ -92,9 +93,10 @@
 
 | 检查/构建项 | 命令 | 验证结果 |
 | :--- | :--- | :--- |
-| **静态分析** | `flutter analyze` | **No issues found!** |
+| **静态分析与 Fix 校验** | `flutter analyze` & `dart fix --dry-run` | **No issues found! / 0 proposed fixes** |
 | **自动化测试** | `flutter test` | **All tests passed!** |
-| **Web (Wasm + Content Hash)** | `flutter build web --wasm --release --web-content-hash --no-deprecated-js-interop` | **构建成功**（23.1s，`main.dart.71dfed79.wasm` `3.6M`） |
-| **Android (Split ABIs)** | `flutter build apk --release --split-per-abi` | **构建成功**（`armeabi-v7a` `19.1MB` / `arm64-v8a` `21.2MB` / `x86_64` `22.5MB`） |
-| **macOS** | `flutter build macos --release` | **构建成功**（`51.1MB`） |
-| **iOS (Unsigned)** | `flutter build ios --release --no-codesign` | **构建成功**（`21.3MB`） |
+| **中文字形覆盖率** | `fontTools` 全量扫描 `assets/articles/` + `lib/` | **CJK 缺失 `0`**（`NotoSansSC-Regular.otf` `786KB`） |
+| **Web (Wasm + Content Hash)** | `flutter build web --wasm --release --web-content-hash --no-deprecated-js-interop` | **构建成功**（24.1s，`main.dart.f976cf6d.wasm` `3.6M`） |
+| **Android (Split ABIs + AGP 9 `newDsl` + R8)** | `flutter build apk --release --split-per-abi` | **构建成功**（`armeabi-v7a` `19.2MB` / `arm64-v8a` `21.2MB` / `x86_64` `22.6MB`，兼容 OpenJDK 25） |
+| **macOS (Pure SPM)** | `flutter build macos --release` | **构建成功**（34s，`51.5MB`） |
+| **iOS (Unsigned, UIScene + Pure SPM)** | `flutter build ios --release --no-codesign` | **构建成功**（28s，`21.6MB`） |
