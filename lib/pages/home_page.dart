@@ -155,7 +155,7 @@ class _HomePageState extends State<HomePage> {
                    ),
                    const SizedBox(width: 6),
                     Text(
-                    'Introducing SnowDance v1.2.5',
+                    'Introducing SnowDance v1.2.6',
                     style: AppTheme.outfit(
                       fontSize: isMobile ? 12.5 : 14,
                       fontWeight: FontWeight.w600,
