@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:snow_dance/core/theme/app_theme.dart';
 import 'package:snow_dance/widgets/snowflake_logo.dart';
 
 class PremiumLoader extends StatelessWidget {
@@ -55,6 +56,7 @@ class PremiumLoader extends StatelessWidget {
               'SNOWDANCE',
               style: TextStyle(
                 fontFamily: 'Inter',
+                fontFamilyFallback: AppTheme.fontFallbacks,
                 color: effectiveIsDark ? Colors.white.withValues(alpha: 0.6) : Colors.black.withValues(alpha: 0.6),
                 fontSize: 14,
                 letterSpacing: 2.0,

@@ -25,6 +25,9 @@ class AppTheme {
     'Helvetica',
     'Arial',
     'sans-serif',
+    'Apple Color Emoji',
+    'Segoe UI Emoji',
+    'Noto Color Emoji',
   ];
 
   static final TextStyle _baseOutfit = GoogleFonts.outfit().copyWith(fontFamilyFallback: fontFallbacks);

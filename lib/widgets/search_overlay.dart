@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:snow_dance/core/article_provider.dart';
+import 'package:snow_dance/core/theme/app_theme.dart';
 import 'package:snow_dance/models/article.dart';
 
 class SearchOverlay extends StatefulWidget {
@@ -216,7 +217,7 @@ class _SearchOverlayState extends State<SearchOverlay> {
                         : MainAxisAlignment.center,
                     children: [
                       if (MediaQuery.sizeOf(context).width >= 600) ...[
-                        _buildKeyHint(context, '↵', 'to select'),
+                        _buildKeyHint(context, 'Enter', 'to select', icon: Icons.keyboard_return_rounded),
                         const SizedBox(width: 16),
                         _buildKeyHint(context, '↓↑', 'to navigate'),
                         const SizedBox(width: 16),
@@ -244,7 +245,7 @@ class _SearchOverlayState extends State<SearchOverlay> {
 );
 }
 
-  Widget _buildKeyHint(BuildContext context, String key, String label) {
+  Widget _buildKeyHint(BuildContext context, String key, String label, {IconData? icon}) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     
     return Row(
@@ -259,10 +260,17 @@ class _SearchOverlayState extends State<SearchOverlay> {
               color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.1),
             ),
           ),
-          child: Text(
-            key,
-            style: const TextStyle(fontSize: 10, fontFamily: 'monospace', fontWeight: FontWeight.bold),
-          ),
+          child: icon != null
+              ? Icon(icon, size: 12, color: isDark ? Colors.white70 : Colors.black87)
+              : Text(
+                  key,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontFamily: 'monospace',
+                    fontFamilyFallback: AppTheme.fontFallbacks,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
         ),
         const SizedBox(width: 6),
         Text(

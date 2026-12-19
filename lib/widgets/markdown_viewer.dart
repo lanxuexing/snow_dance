@@ -393,6 +393,7 @@ class SelectableHighlightView extends StatelessWidget {
   Widget build(BuildContext context) {
     var style = TextStyle(
       fontFamily: _defaultFontFamily,
+      fontFamilyFallback: AppTheme.fontFallbacks,
       color: theme[_rootKey]?.color ?? _defaultFontColor,
     );
     if (textStyle != null) {

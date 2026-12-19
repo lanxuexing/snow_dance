@@ -85,11 +85,13 @@ SECONDARY_1000 = (
 def collect_characters():
     chars = set()
     
-    # 1. ASCII (0x0020 - 0x007E)
+    # 1. ASCII (0x0020 - 0x007E) & Latin-1 Supplement (· © ® ° ± × ÷ etc.)
     for code in range(0x0020, 0x007F):
         chars.add(chr(code))
+    for code in range(0x00A0, 0x0100):
+        chars.add(chr(code))
 
-    # 2. General Punctuation, Fullwidth & CJK Symbols
+    # 2. General Punctuation, Fullwidth, Arrows, Geometric Shapes & Dingbats
     for code in range(0x2000, 0x206F):
         chars.add(chr(code))
     for code in range(0x3000, 0x303F):
@@ -99,6 +101,10 @@ def collect_characters():
     for code in range(0x2190, 0x21FF): # Arrows (← ↑ → ↓ ↵ ↔)
         chars.add(chr(code))
     for code in range(0x25A0, 0x25FF): # Geometric Shapes (■ □ ▲ ▼ ◆ ❖ ❄)
+        chars.add(chr(code))
+    for code in range(0x2600, 0x26FF): # Misc Symbols (★ ☆ ⚠ ⚡ ⚙ etc.)
+        chars.add(chr(code))
+    for code in range(0x2700, 0x27BF): # Dingbats (✓ ✔ ✗ ✘ ➔ ✨ etc.)
         chars.add(chr(code))
 
     # 3. Standard 3500 Simplified Chinese Characters
@@ -119,6 +125,8 @@ def collect_characters():
     return ''.join(valid_chars)
 
 def main():
+    import sys
+
     text = collect_characters()
     print(f"Collected {len(text)} unique characters for subsetting.")
     
@@ -126,9 +134,15 @@ def main():
     with open(temp_txt, 'w', encoding='utf-8') as f:
         f.write(text)
 
-    input_font = 'assets/fonts/NotoSansSC-Regular.otf'
-    output_font = 'assets/fonts/NotoSansSC-Regular.otf' # In-place replacement
+    source_arg = sys.argv[1] if len(sys.argv) > 1 else None
+    input_font = source_arg or (
+        '/tmp/NotoSansSC-Regular-full.otf'
+        if os.path.exists('/tmp/NotoSansSC-Regular-full.otf')
+        else 'assets/fonts/NotoSansSC-Regular.otf'
+    )
+    output_font = 'assets/fonts/NotoSansSC-Regular.otf'
     temp_output = 'assets/fonts/NotoSansSC-Temp.otf'
+    print(f"Using source font: {input_font}")
 
     pyftsubset = '/Users/apple/Library/Python/3.14/bin/pyftsubset'
     if not os.path.exists(pyftsubset):

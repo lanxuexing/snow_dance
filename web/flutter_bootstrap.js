@@ -21,6 +21,10 @@
 
   if (rendererParam === 'wimp') {
     config.enableWimp = true;
+  } else if (rendererParam === 'webparagraph') {
+    // 强制走 CanvasKit + WebParagraph 路径，便于直接对比测试浏览器原生排版
+    config.renderer = 'canvaskit';
+    config.preferWebParagraph = true;
   } else if (rendererParam === 'canvaskit' || rendererParam === 'skwasm') {
     config.renderer = rendererParam;
   }
